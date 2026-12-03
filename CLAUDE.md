@@ -42,8 +42,9 @@ src/ui/textmode.js         version texte accessible de tout le musée
 src/voyage/voyage.js       « L'ascenseur du temps » : le défilement pilote l'année 2006 → 2046
 src/voyage/city.js         ville SVG qui évolue avec l'année (smooth(a, b, année))
 src/scene/*.js             galerie 3D néon (Three.js) : world, exhibits, controls, labels, postfx
-src/styles/intro.css       design de l'accueil et de la carte (collègue de l'équipe)
-src/styles/rooms.css       carte 3×3 et fiche de salle
+src/styles/tokens.css      ⭐ système de design : couleurs, polices, boutons, focus, mouvement réduit
+src/styles/intro.css       accueil (terminal) et transition « bandes cinéma »
+src/styles/rooms.css       Memory Core (salles en orbite) et fiche de salle
 src/styles/voyage.css      ascenseur du temps
 src/styles/gallery.css     galerie 3D, version texte, fenêtre de détail
 ```
@@ -61,9 +62,14 @@ Ajouter du contenu = modifier `src/data/*.js`, jamais le coder en dur dans l'int
 
 ## Direction artistique
 
-- Futuriste premium, néon, verre, lumière. **Pas de pixel-art**, pas de dashboard plein de cartes rectangulaires.
-- Palette : or `#f5ca78` = passé réel ; cyan `#69f2ed` = futur ; fond nuit `#050914` ; blanc `#eff7ff`.
-- Polices : Space Grotesk (texte) et DM Mono (étiquettes), via Google Fonts (OFL), avec polices de secours.
+- **« Galerie nocturne → Hologramme »** : le style raconte l'histoire.
+  - Passé réel (2006 → 2026) : musée la nuit, projecteurs dorés, titres en sérif italique, plaques sans bordure.
+  - Futur imaginaire (2026 → 2046) : verre dépoli, lumière cyan, hologrammes, glitch seulement au portail 2026.
+- **Pas de pixel-art**, pas de grille de cartes, pas de bordures partout : la profondeur vient de la lumière et du flou.
+- Palette (brief, PART 8) : navy `#071426` · cyan `#42D9E8` (futur, interactif) · teal `#55BFAF` · or champagne `#E8C982` (passé réel) · blanc `#F4F7FA` · gris `#A9B7C7`. Pas de violet ni de rose.
+- Polices (OFL, servies localement via `@fontsource`, aucun appel externe) : **Instrument Serif** (titres, années, en italique), **Geist** (texte et interface), **Geist Mono** (étiquettes courtes en majuscules, jamais pour des phrases).
+- Tout passe par les variables de `src/styles/tokens.css` ; les étiquettes 3D utilisent `FONTS` et `CSS_COLORS` de `src/config.js`.
+- Passé / futur n'est jamais indiqué par la couleur seule : toujours aussi ◆ « Événement réel » / ✧ « Souvenir du futur ».
 - Personnage principal : **Mémo**, petit robot guide, drôle, gentil, un peu oublieux. Il parle de 2026 comme d'une époque ancienne.
 
 ## Plan de fusion avec le brief (à suivre dans l'ordre)

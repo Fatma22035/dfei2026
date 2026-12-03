@@ -1,15 +1,22 @@
 // Réglages généraux de la galerie et du style 3D (palette alignée sur l'écran d'accueil)
 export const COLORS = {
-  bg: 0x03060f,
-  past: 0xf5ca78,      // or : passé réel
-  future: 0x69f2ed,    // cyan : souvenirs du futur
-  wall: 0x0e1a33,
-  floorPast: 0x120e08, // teinte du sol miroir côté passé
-  floorFuture: 0x050b18,
+  bg: 0x061224,       // nuit bleutée : la brume se fond dans le bleu, pas dans le noir
+  past: 0xe8c982,      // or champagne : passé réel
+  future: 0x42d9e8,    // cyan électrique : souvenirs du futur
+  wall: 0x0b1626,
+  floorPast: 0x0d0a07, // teinte du sol miroir côté passé
+  floorFuture: 0x040a16,
 };
 
 // Couleurs des étiquettes 3D (texte légèrement adouci pour ne pas "baver" avec le bloom)
-export const CSS_COLORS = { past: '#f5ca78', future: '#69f2ed', panel: 'rgba(5,12,26,0.92)', text: '#dfe9f2' };
+export const CSS_COLORS = { past: '#e8c982', future: '#42d9e8', panel: 'rgba(4,11,22,0.9)', text: '#eef3f8', gray: '#a9b7c7' };
+
+// Polices des étiquettes 3D (les mêmes que l'interface, chargées avant de dessiner)
+export const FONTS = {
+  display: '"Instrument Serif", Georgia, serif',
+  ui: '"Geist Variable", system-ui, sans-serif',
+  mono: '"Geist Mono Variable", ui-monospace, monospace',
+};
 
 // Qualité graphique : allégée automatiquement sur téléphone/tablette
 const isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 800;

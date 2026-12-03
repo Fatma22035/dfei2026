@@ -33,7 +33,7 @@ export function createWorld(scene, items, room = null) {
     const mirror = new Reflector(new THREE.PlaneGeometry(W, length), {
       textureWidth: Math.floor(window.innerWidth * QUALITY.reflectionScale),
       textureHeight: Math.floor(window.innerHeight * QUALITY.reflectionScale),
-      color: 0x6a7a90,
+      color: 0x3a4656,
     });
     mirror.rotation.x = -Math.PI / 2;
     mirror.position.set(0, -0.001, zMid);
@@ -49,7 +49,7 @@ export function createWorld(scene, items, room = null) {
     m.position.set(0, 0, (z1 + z2) / 2);
     scene.add(m);
   };
-  const veil = QUALITY.reflections ? 0.8 : 1;
+  const veil = QUALITY.reflections ? 0.88 : 1;
   tint(entranceZ, zNow, COLORS.floorPast, veil);
   tint(zNow, zEnd, COLORS.floorFuture, veil);
 
@@ -80,10 +80,10 @@ export function createWorld(scene, items, room = null) {
     strip(zNow, zEnd, COLORS.future);
   });
 
-  // Deux lignes au plafond
+  // Deux lignes au plafond (passé : lumière tamisée de musée)
   [-2.6, 2.6].forEach((x) => {
     const strip = (z1, z2, color) => {
-      const s = neonBar(0.06, 0.04, z1 - z2, color, 1.7);
+      const s = neonBar(0.06, 0.04, z1 - z2, color, color === COLORS.past ? 0.9 : 1.7);
       s.position.set(x, HEIGHT - 0.05, (z1 + z2) / 2);
       scene.add(s);
     };
@@ -94,11 +94,12 @@ export function createWorld(scene, items, room = null) {
   // Arches régulières : barre au plafond + nervures verticales sur les murs
   for (let z = entranceZ - 2; z > zEnd + 1; z -= spacing) {
     const c = colorAt(z);
-    const beam = neonBar(W - 0.4, 0.04, 0.04, c, 0.9);
+    const glow = c === COLORS.past ? 0.45 : 0.9;
+    const beam = neonBar(W - 0.4, 0.04, 0.04, c, glow);
     beam.position.set(0, HEIGHT - 0.08, z);
     scene.add(beam);
     [-halfWidth + 0.17, halfWidth - 0.17].forEach((x) => {
-      const rib = neonBar(0.03, HEIGHT - 0.4, 0.03, c, 0.9);
+      const rib = neonBar(0.03, HEIGHT - 0.4, 0.03, c, glow);
       rib.position.set(x, HEIGHT / 2, z);
       scene.add(rib);
     });

@@ -15,3 +15,12 @@ export function setHint(title) {
   hintEl.style.display = title ? 'block' : 'none';
   if (title) hintEl.textContent = `Appuyez sur E ou cliquez pour voir : ${title}`;
 }
+
+// Sur petit écran, la mémoire et les boutons se replient derrière un bouton « ⋯ »
+const menuBtn = document.getElementById('hudMenu');
+const menuPanel = document.getElementById('hudMemory');
+menuBtn.addEventListener('click', () => {
+  const open = menuBtn.getAttribute('aria-expanded') !== 'true';
+  menuBtn.setAttribute('aria-expanded', String(open));
+  menuPanel.classList.toggle('open', open);
+});

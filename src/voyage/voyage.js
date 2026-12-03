@@ -148,26 +148,33 @@ function downloadPostcard() {
   c.width = 1200; c.height = 750;
   const g = c.getContext('2d');
   const sky = g.createLinearGradient(0, 0, 0, 750);
-  sky.addColorStop(0, '#0b2f4f'); sky.addColorStop(1, '#f2c98a');
+  sky.addColorStop(0, '#071426'); sky.addColorStop(0.55, '#0b3050'); sky.addColorStop(1, '#e9cf9c');
   g.fillStyle = sky; g.fillRect(0, 0, 1200, 750);
-  g.fillStyle = 'rgba(255,241,201,.9)'; g.beginPath(); g.arc(930, 200, 60, 0, Math.PI * 2); g.fill();
-  // silhouette de ville verte
+  const sunGlow = g.createRadialGradient(930, 220, 10, 930, 220, 200);
+  sunGlow.addColorStop(0, 'rgba(255,250,240,.95)'); sunGlow.addColorStop(0.3, 'rgba(246,223,168,.5)'); sunGlow.addColorStop(1, 'rgba(246,223,168,0)');
+  g.fillStyle = sunGlow; g.fillRect(700, 0, 460, 460);
+  // silhouette de ville végétalisée
   let x = 0; let seed = 3;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   while (x < 1200) {
     const w = 70 + rnd() * 60, h = 150 + rnd() * 220;
-    g.fillStyle = '#12384a'; g.fillRect(x, 650 - h, w, h);
-    g.fillStyle = '#3fbf7f'; for (let k = 0; k < w / 22; k++) { g.beginPath(); g.arc(x + 10 + k * 22, 650 - h - 4, 12, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = '#0f2c3c'; g.fillRect(x, 650 - h, w, h);
+    g.fillStyle = 'rgba(217,251,246,.55)';
+    for (let wy = 650 - h + 18; wy < 630; wy += 24) for (let wx = x + 12; wx < x + w - 10; wx += 20) if (rnd() > 0.55) g.fillRect(wx, wy, 6, 9);
+    g.fillStyle = '#2f8f74'; for (let k = 0; k < w / 22; k++) { g.beginPath(); g.arc(x + 10 + k * 22, 650 - h - 4, 12, 0, Math.PI * 2); g.fill(); }
     x += w + 12;
   }
-  g.fillStyle = '#0d1220'; g.fillRect(0, 650, 1200, 100);
-  g.fillStyle = 'rgba(3,6,15,.55)'; g.fillRect(60, 60, 640, 300);
-  g.strokeStyle = '#69f2ed'; g.lineWidth = 3; g.strokeRect(60, 60, 640, 300);
-  g.fillStyle = '#69f2ed'; g.font = '500 20px monospace'; g.fillText('CARTE POSTALE · MUSEUM 2046', 90, 105);
-  g.fillStyle = '#ffffff'; g.font = 'bold 64px sans-serif'; g.fillText('Bons baisers', 90, 185); g.fillText('de 2046 !', 90, 255);
-  g.fillStyle = '#f5ca78'; g.font = '500 24px monospace'; g.fillText(`FRAGMENT : ${visitorWord.toUpperCase()}`.slice(0, 40), 90, 315);
-  g.fillStyle = '#eff7ff'; g.font = '22px sans-serif';
-  g.fillText("J'ai traversé 40 ans de réussites humaines. À nous de construire la suite.", 60, 715);
+  g.fillStyle = '#040b16'; g.fillRect(0, 650, 1200, 100);
+  // Panneau de verre
+  g.fillStyle = 'rgba(4,11,22,.72)';
+  g.beginPath(); g.roundRect(60, 60, 660, 310, 22); g.fill();
+  g.strokeStyle = 'rgba(66,217,232,.55)'; g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = '#42d9e8'; g.font = '500 18px "Geist Mono Variable", monospace'; g.fillText('CARTE POSTALE · MUSEUM 2046', 96, 108);
+  g.fillStyle = '#f4f7fa'; g.font = '400 76px "Instrument Serif", Georgia, serif'; g.fillText('Bons baisers', 92, 196);
+  g.fillStyle = '#42d9e8'; g.font = 'italic 400 76px "Instrument Serif", Georgia, serif'; g.fillText('de 2046 !', 92, 272);
+  g.fillStyle = '#e8c982'; g.font = 'italic 400 32px "Instrument Serif", Georgia, serif'; g.fillText(`Fragment de mémoire : ${visitorWord}`.slice(0, 44), 96, 330);
+  g.fillStyle = '#f4f7fa'; g.font = '500 22px "Geist Variable", sans-serif';
+  g.fillText("J'ai traversé 40 ans de réussites humaines. À nous de construire la suite.", 60, 712);
   const a = document.createElement('a');
   a.download = 'carte-postale-2046.png';
   a.href = c.toDataURL('image/png');
@@ -195,7 +202,7 @@ export function initVoyage({ onExplore }) {
 
 export function startVoyage(word) {
   if (word) visitorWord = word;
-  $('voyWord').textContent = visitorWord.toUpperCase();
+  $('voyWord').textContent = visitorWord;
   section.classList.remove('hidden');
   active = true;
   lastYear = -1;

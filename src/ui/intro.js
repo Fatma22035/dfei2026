@@ -55,20 +55,51 @@ export function showToast(text) {
 /* ---------- Carte des salles générée depuis les données ---------- */
 const ROOM_IDS = Object.keys(ROOMS);
 
+// Orbite des salles autour du cœur (mêmes valeurs pour les boutons et les lignes SVG)
+const ORBIT = { cy: 300, ry: 240, rx: 41, height: 660 };   // cy, ry en px ; rx en % de la largeur
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
 function buildMap(onVisit) {
   const map = $('coreMap');
+
+  // Lignes de l'orbite (décor) : une ellipse + un rayon par salle
+  const lines = document.createElementNS(SVG_NS, 'svg');
+  lines.setAttribute('class', 'orbit-lines');
+  lines.setAttribute('aria-hidden', 'true');
+  lines.setAttribute('viewBox', `0 0 1000 ${ORBIT.height}`);
+  lines.setAttribute('preserveAspectRatio', 'none');
+  const ring = document.createElementNS(SVG_NS, 'ellipse');
+  Object.entries({ cx: 500, cy: ORBIT.cy, rx: ORBIT.rx * 10, ry: ORBIT.ry, class: 'orbit-ring' }).forEach(([k, v]) => ring.setAttribute(k, v));
+  lines.appendChild(ring);
+  map.prepend(lines);
+
   ROOM_IDS.forEach((id, i) => {
     const r = ROOMS[id];
-    const count = ITEMS.filter((it) => it.room === id).length;
+    const items = ITEMS.filter((it) => it.room === id);
+    const future = items.filter((it) => it.future).length;
+    const real = items.length - future;
+    const angle = (-90 + i * (360 / ROOM_IDS.length)) * (Math.PI / 180);
+    const x = 50 + ORBIT.rx * Math.cos(angle);
+    const y = ORBIT.cy + ORBIT.ry * Math.sin(angle);
+
     const btn = document.createElement('button');
     btn.className = `room r${i + 1}`;
     btn.dataset.room = id;
-    btn.innerHTML = `<span class="num">${r.num}</span><span class="symbol" aria-hidden="true">${r.symbol}</span>
-      <h3></h3><p></p><span class="room-count">${count} œuvres</span><span class="room-check" aria-hidden="true">✦ restaurée</span>`;
-    btn.querySelector('h3').textContent = r.name;
-    btn.querySelector('p').textContent = r.short;
+    btn.style.left = `${x}%`;
+    btn.style.top = `${y}px`;
+    // L'anneau montre la part d'œuvres réelles (or) et imaginaires (cyan) ; le texte le dit aussi
+    btn.style.setProperty('--real', `${(real / items.length) * 100}%`);
+    btn.innerHTML = `<span class="orb" aria-hidden="true"><span class="symbol">${r.symbol}</span></span>
+      <span class="node-text"><span class="num">${r.num}</span><span class="room-name"></span><span class="room-short"></span>
+      <span class="room-count">${real} réelles · ${future} imaginaires</span><span class="room-check">✦ Restaurée</span></span>`;
+    btn.querySelector('.room-name').textContent = r.name;
+    btn.querySelector('.room-short').textContent = r.short;
     btn.addEventListener('click', () => openRoom(id));
     map.insertBefore(btn, $('allGalleryBtn'));
+
+    const spoke = document.createElementNS(SVG_NS, 'line');
+    Object.entries({ x1: 500, y1: ORBIT.cy, x2: x * 10, y2: y, class: 'spoke', 'data-room': id }).forEach(([k, v]) => spoke.setAttribute(k, v));
+    lines.appendChild(spoke);
   });
 
   // Un tampon par salle dans le passeport
@@ -85,7 +116,8 @@ function buildMap(onVisit) {
     stamp.textContent = ROOMS[selectedRoom].symbol;
     stamp.classList.add('on');
     document.querySelector(`.room[data-room="${selectedRoom}"]`).classList.add('restored');
-    $('restoreBtn').textContent = 'SOUVENIR RESTAURÉ ✓';
+    document.querySelector(`.spoke[data-room="${selectedRoom}"]`).classList.add('on');
+    $('restoreBtn').textContent = 'Souvenir restauré ✓';
     addMemory(MEMORY.restoreGain);
     showToast(`Mémoire restaurée : ${ROOMS[selectedRoom].name} ✦`);
     if (restored.size === ROOM_IDS.length) {
@@ -108,7 +140,7 @@ function openRoom(id) {
   document.querySelectorAll('.room').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.room === id)));
 
   $('roomSymbol').textContent = r.symbol;
-  $('roomNum').textContent = `DOSSIER D'EXPOSITION · ${r.num}`;
+  $('roomNum').textContent = `Dossier d'exposition · ${r.num}`;
   $('roomTitle').textContent = r.name;
   $('roomText').textContent = r.text;
 
@@ -136,9 +168,10 @@ function openRoom(id) {
   const list = $('roomItems');
   list.innerHTML = '';
   ITEMS.filter((i) => i.room === id).forEach((i) => {
-    const li = el('li', undefined, i.future ? 'future' : '');
+    const li = el('li', undefined, i.future ? 'future' : 'past');
     const body = el('div');
     body.append(el('span', i.title, 'it-title'));
+    body.append(el('small', i.future ? 'Souvenir du futur (imaginaire)' : 'Événement réel', 'it-kind'));
     if (i.solves) body.append(el('small', `Résout : ${i.solves}`, 'it-solves'));
     li.append(el('b', i.year), body);
     list.appendChild(li);
@@ -149,12 +182,13 @@ function openRoom(id) {
   ch.innerHTML = '';
   r.challenges.forEach((c) => ch.appendChild(el('li', c)));
 
-  $('restoreBtn').textContent = restored.has(id) ? 'SOUVENIR RESTAURÉ ✓' : `RESTAURER CE SOUVENIR +${MEMORY.restoreGain} %`;
+  $('restoreBtn').textContent = restored.has(id) ? 'Souvenir restauré ✓' : `Restaurer ce souvenir +${MEMORY.restoreGain} %`;
   const detail = $('roomDetail');
   detail.classList.remove('show');
   void detail.offsetWidth; // relance l'animation d'apparition
   detail.classList.add('show');
-  detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  detail.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   detail.focus({ preventScroll: true });
 }
 
@@ -179,15 +213,34 @@ export function initIntro({ onVisit, onEnter }) {
   buildMap(onVisit);
 
   const transition = $('transition');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let autoTimer = null;
+  // Toute interaction du visiteur annule la suite automatique : il garde la main.
+  const cancelAuto = () => {
+    clearTimeout(autoTimer);
+    autoTimer = null;
+    transition.classList.remove('auto');
+  };
+  ['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach((ev) => transition.addEventListener(ev, (e) => {
+    if (e.target && e.target.id === 'continueBtn') return;
+    cancelAuto();
+  }, { passive: true }));
+
   $('startForm').addEventListener('submit', (e) => {
     e.preventDefault();
     word = $('visitorWord').value.trim() || 'Humanité';
-    $('transitionWord').textContent = `FRAGMENT : ${word.toUpperCase()}`;
+    $('transitionWord').textContent = word;
     transition.classList.add('active');
-    setTimeout(() => $('continueBtn').focus(), 300);
+    setTimeout(() => $('continueBtn').focus({ preventScroll: true }), 300);
+    // Suite automatique après l'animation (sauf mouvement réduit)
+    if (!reduce) {
+      transition.classList.add('auto');
+      autoTimer = setTimeout(() => { if (autoTimer) $('continueBtn').click(); }, 6200);
+    }
   });
 
   $('continueBtn').addEventListener('click', () => {
+    cancelAuto();
     transition.classList.remove('active');
     $('opening').classList.add('hidden');
     document.querySelector('.topbar').classList.add('hidden');

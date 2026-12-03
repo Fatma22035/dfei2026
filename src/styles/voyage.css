@@ -1,136 +1,187 @@
 /* ============================================================
-   L'ASCENSEUR DU TEMPS
+   3. L'ASCENSEUR DU TEMPS
    La section est très haute (on la fait défiler) ; la scène reste collée à l'écran.
+   Avant 2026 : légendes de musée dorées. Après le portail : hologrammes de verre.
    ============================================================ */
-#voyage { position: relative; height: calc(40 * 55vh + 100vh); background: #03060f; }
-.voy-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; isolation: isolate; }
+#voyage { position: relative; height: calc(40 * 55vh + 100vh); background: var(--navy-deep); }
+.voy-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: var(--navy-deep); }
 
-/* Ville SVG en plein écran */
-.voy-city { position: absolute; inset: 0; z-index: 0; }
+/* Ville SVG : elle s'arrête au-dessus de la bande de la frise */
+.voy-city { position: absolute; inset: 0 0 76px; z-index: 0; }
 .voy-city .city { width: 100%; height: 100%; display: block; }
 .voy-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(3,6,15,.55) 0%, transparent 28%, transparent 60%, rgba(3,6,15,.5) 100%); }
+  background:
+    linear-gradient(180deg, rgba(4, 11, 22, .78) 0%, rgba(4, 11, 22, .15) 30%, transparent 55%, rgba(4, 11, 22, .35) 88%, var(--navy-deep) calc(100% - 76px)),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(4, 11, 22, .55)); }
 
 /* Animations de la ville */
 .city .veh { animation: drive linear infinite; }
 .city .veh.rev { animation-name: drive-rev; }
 @keyframes drive { from { transform: translateX(-200px); } to { transform: translateX(1800px); } }
 @keyframes drive-rev { from { transform: translateX(1800px) scaleX(-1); } to { transform: translateX(-200px) scaleX(-1); } }
-.city .glow { filter: drop-shadow(0 0 6px #69f2ed); }
-.city .blink { animation: blink 1s steps(2) infinite; }
+.city .glow { filter: drop-shadow(0 0 6px #42d9e8); }
+.city .blink { animation: blink 1.2s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 .city .screen-line { animation: screen 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: left; }
 @keyframes screen { from { transform: scaleX(.3); } to { transform: scaleX(1); } }
-.city rect, .city circle, .city path { transition: fill .3s; }
 
-/* Barre du haut */
+/* ---------- Barre du haut ---------- */
 .voy-top { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center;
-  gap: 12px; flex-wrap: wrap; padding: 16px clamp(14px, 4vw, 48px); }
-.voy-brand { font: 600 12px 'Space Grotesk', sans-serif; letter-spacing: .18em; }
-.voy-brand span { color: var(--cyan); }
-.voy-brand .voy-word { color: var(--gold); }
-.voy-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.voy-btn { border: 1px solid var(--cyan); color: #03121d; background: linear-gradient(120deg, #82f5e6, #5ac9db);
-  font: 500 11px 'DM Mono', monospace; letter-spacing: .06em; padding: 10px 14px; transition: .2s; }
-.voy-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px #53e5d544; }
-.voy-btn.ghost { background: rgba(5, 12, 26, .65); color: var(--white); border-color: #8fb8d366; backdrop-filter: blur(8px); }
+  gap: 8px 16px; flex-wrap: wrap; padding: 14px clamp(16px, 4vw, 48px); }
+.voy-brand { display: flex; align-items: center; gap: 12px; font: 600 13px/1 var(--font-ui); letter-spacing: .18em; }
+.voy-word-wrap { padding-left: 14px; margin-left: 2px; border-left: 1px solid rgba(169, 183, 199, .25);
+  font: 500 var(--fs-label)/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--gray); }
+.voy-word { font: italic 400 20px/1 var(--font-display); letter-spacing: 0; text-transform: none; color: var(--gold); }
+.voy-actions { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; }
+#voyPlay { min-width: 210px; }
 
-/* Grande année */
-.voy-year-wrap { position: absolute; z-index: 4; left: clamp(14px, 4vw, 48px); top: clamp(70px, 11vh, 110px); pointer-events: none; }
-.voy-era { font: 11px 'DM Mono', monospace; letter-spacing: .22em; color: var(--gold); display: flex; align-items: center; gap: 10px; }
-.voy-era::before { content: ""; width: 30px; height: 1px; background: currentColor; box-shadow: 0 0 8px currentColor; }
-.voy-year { font: 700 clamp(72px, 14vw, 190px) 'Space Grotesk', sans-serif; line-height: .9; letter-spacing: -.06em; color: #fff;
-  text-shadow: 0 0 40px rgba(245, 202, 120, .35); font-variant-numeric: tabular-nums; }
+/* ---------- Grande année ---------- */
+.voy-year-wrap { position: absolute; z-index: 4; left: clamp(16px, 4vw, 48px); top: clamp(84px, 13vh, 120px); pointer-events: none; }
+.voy-era { font: 500 var(--fs-label)/1 var(--font-mono); letter-spacing: .2em; color: var(--gold); display: flex; align-items: center; gap: 12px; }
+.voy-era::before { content: "◆"; font-size: 8px; }
+.voy-year {
+  font: italic 400 clamp(110px, 17vw, 240px)/.82 var(--font-display); letter-spacing: -.02em; color: var(--white); margin-top: 6px;
+  font-variant-numeric: lining-nums; text-shadow: 0 0 60px rgba(232, 201, 130, .28), 0 4px 30px rgba(0, 0, 0, .5);
+}
 .is-future .voy-era { color: var(--cyan); }
-.is-future .voy-year { background: linear-gradient(100deg, #f5fbff, #75e8e5 55%, #a58cff); -webkit-background-clip: text; background-clip: text;
-  color: transparent; text-shadow: none; filter: drop-shadow(0 0 24px rgba(105, 242, 237, .35)); }
+.is-future .voy-era::before { content: "✧"; font-size: 12px; }
+.is-future .voy-year {
+  background: linear-gradient(180deg, #ffffff 10%, var(--cyan) 95%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: none; filter: drop-shadow(0 0 28px rgba(66, 217, 232, .45));
+}
 
-/* Bulles de souvenir */
-.voy-cards { position: absolute; z-index: 4; right: clamp(14px, 4vw, 48px); top: clamp(80px, 14vh, 130px); width: min(360px, 42vw);
-  display: flex; flex-direction: column; gap: 10px; }
-.voy-card { text-align: left; color: var(--white); padding: 14px 16px 12px; position: relative; display: flex; flex-direction: column; gap: 4px;
-  background: linear-gradient(145deg, rgba(16, 37, 59, .88), rgba(8, 17, 36, .92)); border: 1px solid #f5ca7866; backdrop-filter: blur(10px);
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); animation: card-in .5s cubic-bezier(.2, .8, .2, 1) both; transition: .2s; }
-.voy-card::before { content: ""; position: absolute; left: 0; top: 0; width: 3px; height: 100%; background: var(--gold); }
-.voy-card.future { border-color: #69f2ed77; }
-.voy-card.future::before { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
-.voy-card:hover { transform: translateX(-4px); border-color: var(--cyan); }
-@keyframes card-in { from { opacity: 0; transform: translateX(40px) scale(.96); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-.vc-head { display: flex; justify-content: space-between; gap: 8px; font: 10px 'DM Mono', monospace; letter-spacing: .1em; }
-.vc-year { color: var(--gold); font-weight: 500; }
+/* ---------- Souvenirs ---------- */
+.voy-cards { position: absolute; z-index: 4; right: clamp(16px, 4vw, 48px); top: clamp(96px, 15vh, 140px); width: min(380px, 40vw);
+  display: flex; flex-direction: column; gap: 12px; }
+.voy-card {
+  text-align: left; color: var(--white); padding: 16px 20px 14px; position: relative; display: flex; flex-direction: column; gap: 6px; border: 0;
+  animation: card-in .6s var(--ease-out) both; transition: transform .25s var(--ease-out), box-shadow .25s;
+}
+/* Passé réel : légende de musée, lumière de projecteur */
+.voy-card.past {
+  background: linear-gradient(100deg, rgba(4, 11, 22, .9), rgba(7, 20, 38, .72));
+  box-shadow: inset 1px 0 0 var(--gold), var(--plaque-shadow);
+}
+.voy-card.past::before { content: ""; position: absolute; left: 0; top: 0; width: 60%; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); opacity: .6; }
+/* Futur imaginaire : hologramme de verre */
+.voy-card.future {
+  border-radius: var(--radius-glass); background: var(--glass-bg);
+  box-shadow: var(--glass-edge), var(--glass-glow); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
+}
+.voy-card.future::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(66, 217, 232, .05) 0 1px, transparent 1px 4px); }
+.voy-card:hover { transform: translateX(-4px); }
+.voy-card.past:hover { box-shadow: inset 2px 0 0 var(--gold), var(--plaque-shadow); }
+.voy-card.future:hover { box-shadow: var(--glass-edge), 0 0 50px -6px rgba(66, 217, 232, .6); }
+@keyframes card-in { from { opacity: 0; transform: translateX(30px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.vc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font: 500 var(--fs-label)/1.3 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.vc-year { color: var(--gold); }
+.vc-year::before { content: "◆ "; font-size: 8px; vertical-align: 1px; }
 .future .vc-year { color: var(--cyan); }
-.vc-room { color: #8fa8c0; text-align: right; }
-.vc-title { font-size: 17px; line-height: 1.25; }
-.vc-solves { font: 10px 'DM Mono', monospace; color: var(--cyan); }
-.vc-open { font: 10px 'DM Mono', monospace; color: #7f9bb6; margin-top: 4px; }
+.future .vc-year::before { content: "✧ "; font-size: 11px; }
+.vc-room { color: var(--gray); text-align: right; letter-spacing: .06em; }
+.vc-title { font: 400 26px/1.1 var(--font-display); }
+.future .vc-title { font: 600 18px/1.25 var(--font-ui); letter-spacing: -.01em; }
+.vc-solves { font-size: var(--fs-small); color: var(--cyan); }
+.vc-open { font-size: var(--fs-small); color: var(--gray); margin-top: 2px; }
+.voy-card:hover .vc-open { color: var(--white); }
 
-/* Mémo et sa bulle */
-.voy-memo { position: absolute; z-index: 5; left: clamp(14px, 4vw, 48px); bottom: 74px; display: flex; align-items: flex-end; gap: 14px; max-width: min(560px, 92vw); }
-.voy-memo .memo { position: relative; right: auto; bottom: auto; flex-shrink: 0; }
-.memo-bubble { margin: 0 0 40px; padding: 14px 18px; font-size: 15px; line-height: 1.5; color: #eaf6ff; position: relative;
-  background: rgba(9, 22, 43, .9); border: 1px solid #69f2ed66; border-radius: 16px 16px 16px 4px; backdrop-filter: blur(10px);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, .4); }
-.memo-bubble::before { content: "MÉMO · 2046"; display: block; font: 9px 'DM Mono', monospace; letter-spacing: .2em; color: var(--cyan); margin-bottom: 4px; }
-.memo-bubble.pop { animation: pop .45s cubic-bezier(.2, .9, .3, 1.3); }
-@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.95); } to { opacity: 1; transform: none; } }
+/* ---------- Mémo et sa bulle ---------- */
+.voy-memo { position: absolute; z-index: 5; left: clamp(16px, 4vw, 48px); bottom: 92px; display: flex; align-items: flex-end; gap: 12px; max-width: min(560px, 92vw); }
+.voy-memo .memo { position: relative; flex-shrink: 0; }
+.memo-bubble {
+  margin: 0 0 44px; padding: 14px 18px; font-size: var(--fs-body); line-height: 1.55; color: var(--white); position: relative;
+  border-radius: 16px 16px 16px 4px; background: rgba(7, 20, 38, .8); box-shadow: var(--glass-edge), 0 20px 50px -20px rgba(0, 0, 0, .8);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+.memo-bubble::before { content: "Mémo · 2046"; display: block; font: 500 var(--fs-label)/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--cyan); margin-bottom: 6px; }
+.memo-bubble.pop { animation: pop .45s var(--ease-out); }
+@keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-/* Indice de départ */
-.voy-hint { position: absolute; z-index: 4; left: 50%; top: 52%; transform: translateX(-50%); font: 11px 'DM Mono', monospace;
-  letter-spacing: .2em; color: var(--white); background: rgba(3, 6, 15, .6); padding: 10px 16px; border: 1px solid #8fb8d344; transition: opacity .4s; }
-.voy-hint span { display: inline-block; animation: float 1.4s ease-in-out infinite; }
+/* ---------- Indice de départ ---------- */
+.voy-hint { position: absolute; z-index: 4; left: 50%; top: 54%; transform: translateX(-50%); padding: 12px 20px; border-radius: 999px;
+  font: 500 14px/1 var(--font-ui); color: var(--white); background: rgba(7, 20, 38, .7); box-shadow: var(--glass-edge);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: opacity .4s; white-space: nowrap; }
+.voy-hint span { display: inline-block; margin-left: 6px; animation: float 1.6s ease-in-out infinite; }
 .voy-hint.gone { opacity: 0; pointer-events: none; }
 
-/* Barre du temps */
-.voy-timebar { position: absolute; z-index: 5; left: clamp(14px, 4vw, 48px); right: clamp(14px, 4vw, 48px); bottom: 22px; height: 34px; }
-.tb-line { position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: linear-gradient(90deg, var(--gold) 0%, var(--gold) 50%, var(--cyan) 50%, var(--cyan) 100%); opacity: .55; }
-.tb-portal { position: absolute; left: 50%; top: 0; width: 2px; height: 18px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
-.tb-dot { position: absolute; top: 5px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--gold); opacity: .8; }
-.tb-dot.future { background: var(--cyan); }
-.tb-tick { position: absolute; top: 16px; transform: translateX(-50%); background: none; border: 0; color: #9fb2c8; font: 10px 'DM Mono', monospace; padding: 2px 4px; }
+/* ---------- Frise du temps (bande du bas) ---------- */
+.voy-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 76px; height: 1px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(232, 201, 130, .35) 20%, rgba(232, 201, 130, .35) 50%, rgba(66, 217, 232, .45) 50%, rgba(66, 217, 232, .45) 80%, transparent); }
+.voy-timebar { position: absolute; z-index: 5; left: clamp(28px, 5vw, 64px); right: clamp(28px, 5vw, 64px); bottom: 18px; height: 40px; }
+.tb-line { position: absolute; left: 0; right: 0; top: 8px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--gold) 0 50%, var(--cyan) 50% 100%); opacity: .45; }
+.tb-portal { position: absolute; left: 50%; top: -2px; width: 1px; height: 22px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+.tb-dot { position: absolute; top: 6px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--gold); }
+.tb-dot.future { background: transparent; box-shadow: inset 0 0 0 1.5px var(--cyan); }
+.tb-tick { position: absolute; top: 14px; transform: translateX(-50%); min-height: 28px; padding: 4px 6px; background: none; border: 0; border-radius: 6px;
+  color: var(--gray); font: 500 var(--fs-label)/1 var(--font-mono); letter-spacing: .08em; }
 .tb-tick:hover { color: var(--white); }
-.tb-cursor { position: absolute; top: 1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #69f2ed55, 0 0 18px #69f2ed; }
+.tb-cursor { position: absolute; top: 1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--white);
+  box-shadow: 0 0 0 4px rgba(232, 201, 130, .3), 0 0 18px rgba(232, 201, 130, .8); }
+.is-future .tb-cursor { box-shadow: 0 0 0 4px rgba(66, 217, 232, .3), 0 0 18px var(--cyan); }
 
-/* Traversée du portail 2026 */
+/* ---------- Traversée du portail 2026 ---------- */
 .voy-portal-flash { position: absolute; z-index: 6; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; opacity: 0;
-  font: 700 clamp(40px, 8vw, 110px) 'Space Grotesk', sans-serif; letter-spacing: -.04em; color: #fff; text-shadow: 0 0 30px var(--cyan); }
-.voy-portal-flash small { display: block; font: 12px 'DM Mono', monospace; letter-spacing: .3em; color: var(--cyan); text-transform: uppercase; margin-top: 8px; }
+  font: 400 clamp(56px, 9vw, 130px)/1 var(--font-display); color: var(--white); text-shadow: 0 0 40px rgba(66, 217, 232, .8);
+  background: radial-gradient(ellipse at 50% 50%, rgba(66, 217, 232, .18), transparent 60%); }
+.voy-portal-flash i { color: var(--cyan); }
+.voy-portal-flash small { display: block; margin-top: 14px; font: 500 12px/1 var(--font-mono); letter-spacing: .24em; text-transform: uppercase; color: var(--cyan); text-shadow: none; }
 .glitching .voy-portal-flash { opacity: 1; animation: flash-glitch .35s steps(2) infinite; }
 .glitching .voy-city { animation: city-glitch .3s steps(3) infinite; }
 @keyframes city-glitch {
-  0% { transform: translate(0); filter: hue-rotate(0); }
-  33% { transform: translate(-8px, 3px); filter: hue-rotate(90deg) saturate(2); clip-path: inset(10% 0 30% 0); }
-  66% { transform: translate(6px, -2px); filter: hue-rotate(-60deg); clip-path: inset(40% 0 5% 0); }
+  0% { transform: translate(0); filter: none; }
+  33% { transform: translate(-8px, 3px); filter: hue-rotate(70deg) saturate(1.6); clip-path: inset(10% 0 30% 0); }
+  66% { transform: translate(6px, -2px); filter: hue-rotate(-50deg); clip-path: inset(40% 0 5% 0); }
   100% { transform: translate(0); filter: none; clip-path: none; }
 }
-@keyframes flash-glitch { 50% { transform: translate(4px, -2px); text-shadow: -4px 0 #ff6b8b, 4px 0 var(--cyan); } }
+@keyframes flash-glitch { 50% { transform: translate(4px, -2px); text-shadow: -3px 0 var(--gold), 3px 0 var(--cyan); } }
 
-/* Arrivée en 2046 */
-.voy-end { position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -40%); width: min(640px, 92vw); text-align: center;
-  padding: 34px clamp(20px, 4vw, 40px); background: rgba(5, 14, 30, .88); border: 1px solid #69f2ed77; backdrop-filter: blur(14px);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 60px #69f2ed22; opacity: 0; pointer-events: none; transition: .6s cubic-bezier(.2, .8, .2, 1); }
+/* ---------- Arrivée en 2046 : panneau de verre sous des faisceaux ---------- */
+.voy-end {
+  position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -44%); width: min(660px, 92vw); text-align: center;
+  padding: 40px clamp(22px, 4vw, 48px) 34px; border-radius: 20px;
+  background: linear-gradient(170deg, rgba(20, 60, 84, .92), rgba(7, 20, 38, .92) 40%, rgba(4, 11, 22, .95));
+  box-shadow: var(--glass-edge), 0 40px 100px -30px rgba(0, 0, 0, .9), 0 0 80px -10px rgba(66, 217, 232, .35);
+  backdrop-filter: blur(20px) saturate(1.2); -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  opacity: 0; pointer-events: none; transition: opacity .7s, transform .9s var(--ease-out);
+}
 .voy-end.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%); }
-.voy-end .kicker { justify-content: center; }
-.voy-end h2 { font-size: clamp(26px, 4vw, 40px); letter-spacing: -.03em; line-height: 1.1; margin: 14px 0; }
-.voy-end h2 span { color: var(--cyan); }
-.voy-end p { color: #b6c7d8; line-height: 1.6; }
-.voy-end b { color: var(--white); }
-.voy-end-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
-.ended .voy-cards, .ended .voy-memo { opacity: 0; pointer-events: none; transition: opacity .4s; }
-
-/* Lien de retour depuis la carte des salles */
-.back-voyage { font: 10px 'DM Mono', monospace; letter-spacing: .12em; color: var(--cyan); background: none; border: 0; text-decoration: underline; }
+.voy-end-beams { position: absolute; left: 50%; top: -60%; width: 160%; height: 120%; transform: translateX(-50%); z-index: -1; pointer-events: none; opacity: .7;
+  background: conic-gradient(from 160deg at 50% 0%, transparent 0deg, rgba(66, 217, 232, .22) 8deg, transparent 14deg, transparent 18deg, rgba(244, 247, 250, .16) 22deg, transparent 27deg, rgba(66, 217, 232, .18) 33deg, transparent 40deg);
+  -webkit-mask: radial-gradient(ellipse 50% 90% at 50% 0%, #000 40%, transparent 75%); mask: radial-gradient(ellipse 50% 90% at 50% 0%, #000 40%, transparent 75%); }
+.voy-end .kicker { justify-content: center; color: var(--cyan); }
+.voy-end .kicker::after { content: ""; width: 28px; height: 1px; background: currentColor; opacity: .8; }
+.voy-end h2 { margin: 16px 0 14px; font: 400 clamp(34px, 4.6vw, 54px)/1.02 var(--font-display); letter-spacing: -.01em; text-wrap: balance; }
+.voy-end h2 span { display: block; font-style: italic; color: var(--cyan); }
+.voy-end p { margin: 0 auto; max-width: 34em; color: var(--gray); line-height: 1.6; }
+.voy-end b { color: var(--white); font-weight: 600; }
+.voy-end-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+.ended .voy-cards, .ended .voy-memo, .ended .voy-year-wrap { opacity: 0; pointer-events: none; transition: opacity .5s; }
 
 /* ---------- Mobile ---------- */
 @media (max-width: 800px) {
-  .voy-actions .ghost[data-open-text] { display: none; }
-  .voy-top { padding: 12px 14px; }
-  .voy-year-wrap { top: 112px; }
-  .voy-cards { left: 14px; right: 14px; width: auto; top: auto; bottom: 250px; }
+  .voy-top { padding: 10px 14px; }
+  .voy-word-wrap { display: none; }
+  .voy-actions { width: 100%; justify-content: space-between; gap: 0 12px; }
+  .voy-actions .text-link { font-size: 13px; min-height: 40px; }
+  #voyPlay { order: -1; width: 100%; min-width: 0; }
+  .voy-year-wrap { top: 146px; }
+  .voy-year { font-size: clamp(88px, 27vw, 140px); }
+  .voy-cards { left: 14px; right: 14px; width: auto; top: 292px; gap: 8px; }
+  .voy-card { padding: 12px 14px 10px; }
   .voy-card:nth-child(n+3) { display: none; }
-  .voy-memo { bottom: 64px; }
-  .voy-memo .memo { transform: scale(.75); transform-origin: bottom left; }
-  .memo-bubble { font-size: 13px; margin-bottom: 20px; }
-  .voy-hint { top: 40%; }
+  .vc-title { font-size: 22px; }
+  .future .vc-title { font-size: 16px; }
+  .vc-open { display: none; }
+  .voy-memo { bottom: 84px; left: 10px; right: 10px; }
+  .voy-memo .memo { transform: scale(.72); transform-origin: bottom left; margin-right: -18px; }
+  .memo-bubble { font-size: 14px; margin-bottom: 26px; padding: 12px 14px; }
+  .voy-hint { top: auto; bottom: 30%; }
+  .voy-timebar { left: 22px; right: 22px; }
+}
+@media (max-width: 800px) and (max-height: 760px) {
+  .voy-cards { top: 272px; }
+  .voy-card:nth-child(n+2) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

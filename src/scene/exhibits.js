@@ -17,6 +17,25 @@ const SHAPES = {
 };
 
 const pedestalMat = new THREE.MeshStandardMaterial({ color: 0x0a1222, roughness: 0.3, metalness: 0.8 });
+
+// Dégradé vertical pour les faisceaux de projecteur : lumineux près du plafond, nul au sol
+let beamTexture = null;
+function getBeamTexture() {
+  if (beamTexture) return beamTexture;
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 128);
+  // alphaMap lit le canal vert : dégradé opaque du blanc (visible) au noir (invisible)
+  grad.addColorStop(0, '#e6e6e6');
+  grad.addColorStop(0.45, '#4d4d4d');
+  grad.addColorStop(1, '#000000');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 4, 128);
+  beamTexture = new THREE.CanvasTexture(c);
+  return beamTexture;
+}
 const glassGeo = new THREE.BoxGeometry(1.5, 1.7, 1.5);
 const glassEdges = new THREE.EdgesGeometry(glassGeo);
 
@@ -43,10 +62,10 @@ export function createExhibits(scene, items) {
       group.add(rim);
     });
 
-    // Halo au sol
+    // Halo au sol (plus marqué sous les projecteurs du passé)
     const halo = new THREE.Mesh(
       new THREE.CircleGeometry(1.4, 48),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.08, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: item.future ? 0.08 : 0.14, depthWrite: false }),
     );
     halo.rotation.x = -Math.PI / 2;
     halo.position.y = 0.015;
@@ -79,6 +98,19 @@ export function createExhibits(scene, items) {
     );
     beam.position.y = 1.3;
     group.add(beam);
+
+    // Passé réel : cône de projecteur venu du plafond, comme dans un musée
+    if (!item.future) {
+      const cone = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.12, 1.25, 4.3, 32, 1, true),
+        new THREE.MeshBasicMaterial({
+          color, alphaMap: getBeamTexture(), transparent: true, opacity: 0.14, depthWrite: false,
+          side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+        }),
+      );
+      cone.position.y = 3.85;
+      group.add(cone);
+    }
 
     const label = makeLabel(item, 2.6);
     label.position.set(x, 3.35, z);

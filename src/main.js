@@ -1,11 +1,17 @@
 // Point d'entrée : accueil → carte des salles → galerie 3D (filtrée par salle)
 import * as THREE from 'three';
+// Polices libres (OFL), servies localement : aucun appel à un serveur externe
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import './styles/tokens.css';
 import './styles/intro.css';
 import './styles/gallery.css';
 import './styles/rooms.css';
 import './styles/voyage.css';
 import { ITEMS, ROOMS } from './data/items.js';
-import { GALLERY, PLAYER, QUALITY } from './config.js';
+import { GALLERY, PLAYER, QUALITY, FONTS } from './config.js';
 import { createWorld } from './scene/world.js';
 import { createExhibits, updateExhibits } from './scene/exhibits.js';
 import { createControls } from './scene/controls.js';
@@ -79,9 +85,19 @@ const controls = renderer && createControls({
   onPick: (idx) => { controls.reset(); openDetail(galleryItems[idx]); },
 });
 
+// Les étiquettes 3D sont dessinées sur canvas : il faut que les polices soient prêtes avant.
+const fontsReady = (document.fonts
+  ? Promise.all([
+    document.fonts.load(`italic 400 76px ${FONTS.display}`),
+    document.fonts.load(`600 30px ${FONTS.ui}`),
+    document.fonts.load(`500 17px ${FONTS.mono}`),
+  ])
+  : Promise.resolve()).catch(() => {});   // en cas d'échec : polices de secours
+
 // --- Navigation : carte ⇄ galerie 3D ---
-function enterGallery(roomId) {
+async function enterGallery(roomId) {
   if (!renderer) { showText(); return; }
+  await fontsReady;
   buildGallery(roomId);
   controls.resetPose();
   hideMapFor3D();

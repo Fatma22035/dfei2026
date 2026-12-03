@@ -16,5 +16,7 @@ export function openDetail(item) {
   const solves = document.getElementById('d-solves');
   solves.textContent = item.solves ? `↳ Résout le défi : ${item.solves}` : '';
   solves.hidden = !item.solves;
+  dialog.classList.toggle('future', !!item.future);
+  document.getElementById('d-kind').classList.toggle('future', !!item.future);
   dialog.showModal();
 }

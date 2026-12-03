@@ -29,6 +29,13 @@ function colorAt(keys, y) {
   return keys[keys.length - 1][1];
 }
 
+// Mélange de deux couleurs déjà calculées ("#rrggbb" ou "rgb(r,g,b)")
+const toRgb = (c) => (c[0] === '#' ? hexToRgb(c) : c.match(/\d+/g).map(Number));
+function mixCss(a, b, t) {
+  const A = toRgb(a), B = toRgb(b);
+  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`;
+}
+
 function svg(tag, attrs = {}, parent) {
   const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -40,11 +47,13 @@ function svg(tag, attrs = {}, parent) {
 function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) / 2147483647); }
 
 // ---------- Palettes par époque ----------
-const SKY_TOP = [[2006, '#2a2a33'], [2016, '#1f2a44'], [2026, '#0a1430'], [2036, '#06213a'], [2046, '#0b2f4f']];
-const SKY_BOTTOM = [[2006, '#7a6e5c'], [2016, '#8a6a5e'], [2026, '#2d3f72'], [2036, '#2a8d9b'], [2046, '#f2c98a']];
-const BUILDING = [[2006, '#3a3d44'], [2020, '#2a3350'], [2030, '#18304a'], [2046, '#12384a']];
-const FAR = [[2006, '#4a4740'], [2026, '#1a2540'], [2046, '#1d4a5a']];
-const WINDOW = [[2006, '#d9b56a'], [2026, '#9fe8ff'], [2046, '#f5e3b0']];
+const SKY_TOP = [[2006, '#070d18'], [2016, '#08111f'], [2026, '#071426'], [2036, '#06203a'], [2046, '#0b3050']];
+const SKY_BOTTOM = [[2006, '#3b2f27'], [2016, '#3a3030'], [2026, '#1a2c55'], [2036, '#1f6f86'], [2046, '#e9cf9c']];
+const BUILDING = [[2006, '#0d1119'], [2020, '#0d1424'], [2030, '#0c1a2e'], [2046, '#0f2c3c']];
+const FAR = [[2006, '#1c1b20'], [2026, '#13203a'], [2046, '#1d4a5a']];
+const FAR2 = [[2006, '#2a2623'], [2026, '#1b2c4c'], [2046, '#4d8a92']];
+const WINDOW = [[2006, '#f0c27a'], [2025, '#f2d49a'], [2027, '#9eeef6'], [2046, '#d9fbf6']];
+const HORIZON = [[2006, '#5a4632'], [2026, '#24427a'], [2036, '#2f98a8'], [2046, '#f4dcaa']];
 
 export function createCity(container) {
   const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMax slice', class: 'city', 'aria-hidden': 'true' });
@@ -57,10 +66,22 @@ export function createCity(container) {
   const skyBottom = svg('stop', { offset: '100%' }, skyGrad);
   const glow = svg('radialGradient', { id: 'sunGlow' }, defs);
   svg('stop', { offset: '0%', 'stop-color': '#fff6d8', 'stop-opacity': 1 }, glow);
-  svg('stop', { offset: '100%', 'stop-color': '#f5ca78', 'stop-opacity': 0 }, glow);
+  svg('stop', { offset: '100%', 'stop-color': '#e8c982', 'stop-opacity': 0 }, glow);
+  const disk = svg('radialGradient', { id: 'sunDisk', cx: '42%', cy: '40%' }, defs);
+  svg('stop', { offset: '0%', 'stop-color': '#fffaf0' }, disk);
+  const diskEdge = svg('stop', { offset: '100%' }, disk);
   const vine = svg('linearGradient', { id: 'vine', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-  svg('stop', { offset: '0%', 'stop-color': '#3fbf7f', 'stop-opacity': 0.9 }, vine);
-  svg('stop', { offset: '100%', 'stop-color': '#1f7a52', 'stop-opacity': 0.2 }, vine);
+  svg('stop', { offset: '0%', 'stop-color': '#55bfaf', 'stop-opacity': 0.9 }, vine);
+  svg('stop', { offset: '100%', 'stop-color': '#1f6b5c', 'stop-opacity': 0.15 }, vine);
+  // Brume au ras de l'horizon : donne la profondeur (perspective atmosphérique)
+  const hazeGrad = svg('linearGradient', { id: 'haze', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  const hazeTop = svg('stop', { offset: '0%', 'stop-opacity': 0 }, hazeGrad);
+  const hazeBottom = svg('stop', { offset: '100%', 'stop-opacity': 0.75 }, hazeGrad);
+  // Façades : arête gauche éclairée par le ciel
+  const bodyGrad = svg('linearGradient', { id: 'bodyGrad', x1: 0, y1: 0, x2: 1, y2: 0 }, defs);
+  const bodyEdge = svg('stop', { offset: '0%' }, bodyGrad);
+  const bodyMid = svg('stop', { offset: '16%' }, bodyGrad);
+  const bodyEnd = svg('stop', { offset: '100%' }, bodyGrad);
 
   svg('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#skyGrad)' }, root);
 
@@ -71,7 +92,7 @@ export function createCity(container) {
 
   // Soleil
   const sunHalo = svg('circle', { cx: 1250, cy: 190, r: 170, fill: 'url(#sunGlow)' }, root);
-  const sun = svg('circle', { cx: 1250, cy: 190, r: 52 }, root);
+  const sun = svg('circle', { cx: 1250, cy: 190, r: 52, fill: 'url(#sunDisk)' }, root);
 
   // Collines + éoliennes
   const hills = svg('path', { d: `M0 470 Q200 400 420 450 T850 440 T1250 430 T1600 450 V${GROUND} H0 Z` }, root);
@@ -91,7 +112,15 @@ export function createCity(container) {
   });
 
   // Pollution (smog)
-  const smog = svg('rect', { x: 0, y: 0, width: W, height: GROUND, fill: '#8a7558' }, root);
+  const smog = svg('rect', { x: 0, y: 0, width: W, height: GROUND, fill: '#4a3d30' }, root);
+
+  // Ville très lointaine (plus claire, dans la brume)
+  const far2 = svg('g', { opacity: 0.55 }, root);
+  const far2R = rng(23);
+  for (let x = -30; x < W; x += 34 + far2R() * 30) {
+    const h = 70 + far2R() * 120;
+    svg('rect', { x, y: GROUND - 60 - h, width: 26 + far2R() * 30, height: h + 60 }, far2);
+  }
 
   // Immeubles lointains
   const far = svg('g', {}, root);
@@ -101,6 +130,8 @@ export function createCity(container) {
     svg('rect', { x, y: GROUND - h, width: 50 + farR() * 40, height: h }, far);
   }
 
+  svg('rect', { x: 0, y: GROUND - 260, width: W, height: 260, fill: 'url(#haze)' }, root);
+
   // Immeubles principaux
   const R = rng(42);
   const buildings = [];
@@ -109,48 +140,50 @@ export function createCity(container) {
     const base = 170 + R() * 230;
     const grow = i % 3 === 1 ? 90 : 0;             // certaines tours grandissent après 2030
     const g = svg('g', {}, root);
-    const body = svg('rect', { x, width: w }, g);
+    const body = svg('rect', { x, width: w, fill: 'url(#bodyGrad)' }, g);
+    const rim = svg('rect', { x, width: w, height: 1.5, opacity: 0.55 }, g);
     // Fenêtres
     const wins = svg('g', {}, g);
     const winList = [];
     for (let wy = 0; wy < 22; wy++) {
       for (let wx = 0; wx < Math.floor((w - 20) / 22); wx++) {
-        const lit = R() > 0.45;
-        const rect = svg('rect', { x: x + 12 + wx * 22, width: 10, height: 14, rx: 1.5, opacity: lit ? 0.85 : 0.12 }, wins);
+        const lit = R() > 0.5;
+        const rect = svg('rect', { x: x + 14 + wx * 22, width: 7, height: 10, rx: 1, opacity: lit ? 0.35 + R() * 0.6 : 0.05 }, wins);
         winList.push({ rect, row: wy });
       }
     }
     // Écran publicitaire (apparaît vers 2010)
     const screen = svg('g', {}, g);
-    svg('rect', { x: x + 14, width: w - 28, height: 46, rx: 3, fill: '#0b1d33', stroke: '#69f2ed', 'stroke-width': 2 }, screen);
-    svg('rect', { x: x + 22, width: (w - 44) * 0.6, height: 6, rx: 3, fill: '#69f2ed', class: 'screen-line' }, screen);
-    svg('rect', { x: x + 22, width: (w - 44) * 0.85, height: 6, rx: 3, fill: '#9b78ff', class: 'screen-line' }, screen);
+    svg('rect', { x: x + 14, width: w - 28, height: 46, rx: 2, fill: '#071426', stroke: '#42d9e8', 'stroke-width': 1, 'stroke-opacity': 0.6 }, screen);
+    svg('rect', { x: x + 22, y: 12, width: (w - 44) * 0.6, height: 4, rx: 2, fill: '#42d9e8', opacity: 0.85, class: 'screen-line' }, screen);
+    svg('rect', { x: x + 22, y: 26, width: (w - 44) * 0.85, height: 4, rx: 2, fill: '#e8c982', opacity: 0.7, class: 'screen-line' }, screen);
     // Toit : panneaux solaires + jardin
     const roof = svg('g', {}, g);
     const solar = svg('g', {}, roof);
-    for (let k = 0; k < Math.floor(w / 34); k++) svg('rect', { x: x + 6 + k * 34, y: -14, width: 28, height: 12, fill: '#1b3d7a', stroke: '#6fa8ff', 'stroke-width': 1, transform: `skewX(-20)`, 'transform-origin': `${x + 20 + k * 34} -8` }, solar);
+    for (let k = 0; k < Math.floor(w / 34); k++) svg('rect', { x: x + 6 + k * 34, y: -14, width: 28, height: 12, fill: '#12305a', stroke: '#42d9e8', 'stroke-width': 0.8, 'stroke-opacity': 0.6, transform: `skewX(-20)`, 'transform-origin': `${x + 20 + k * 34} -8` }, solar);
     const garden = svg('g', {}, roof);
     const trees = [];
     for (let k = 0; k < Math.floor(w / 26); k++) {
       const r0 = 13 + R() * 6;
-      const t = svg('circle', { cx: x + 14 + k * 26, cy: -6, r: r0, fill: k % 2 ? '#3fbf7f' : '#2fa66b' }, garden);
+      const t = svg('circle', { cx: x + 14 + k * 26, cy: -6, r: r0, fill: k % 2 ? '#3aa58a' : '#2f8f74' }, garden);
       trees.push({ t, r0 });
     }
     const vines = svg('rect', { x, width: w, fill: 'url(#vine)' }, g);
-    buildings.push({ x, w, base, grow, body, winList, screen, roof, solar, garden, trees, vines, i });
+    buildings.push({ x, w, base, grow, body, rim, winList, screen, roof, solar, garden, trees, vines, i });
   });
 
   // Rue
-  svg('rect', { x: 0, y: GROUND, width: W, height: H - GROUND, fill: '#0d1220' }, root);
+  svg('rect', { x: 0, y: GROUND, width: W, height: H - GROUND, fill: '#050a14' }, root);
   const sidewalk = svg('rect', { x: 0, y: GROUND, width: W, height: 12 }, root);
-  svg('line', { x1: 0, y1: GROUND + 62, x2: W, y2: GROUND + 62, stroke: '#c9c3a8', 'stroke-width': 3, 'stroke-dasharray': '40 30', opacity: 0.5 }, root);
+  svg('line', { x1: 0, y1: GROUND + 62, x2: W, y2: GROUND + 62, stroke: '#a9b7c7', 'stroke-width': 2, 'stroke-dasharray': '40 30', opacity: 0.25 }, root);
   const streetTrees = svg('g', {}, root);
   const sTrees = [];
   for (let x = 120; x < W; x += 230) {
     const t = svg('g', { transform: `translate(${x} ${GROUND + 6})` }, streetTrees);
     const inner = svg('g', {}, t);
-    svg('rect', { x: -3, y: -40, width: 6, height: 40, fill: '#5b4630' }, inner);
-    svg('circle', { cx: 0, cy: -52, r: 24, fill: '#3fbf7f' }, inner);
+    svg('rect', { x: -2.5, y: -40, width: 5, height: 40, fill: '#2b2620' }, inner);
+    svg('circle', { cx: 0, cy: -52, r: 24, fill: '#2f8f74' }, inner);
+    svg('circle', { cx: -7, cy: -60, r: 12, fill: '#55bfaf', opacity: 0.5 }, inner);
     sTrees.push(inner);
   }
 
@@ -163,32 +196,33 @@ export function createCity(container) {
     return g;
   }
   const gasCar = (g) => {
-    svg('rect', { x: 0, y: -26, width: 90, height: 22, rx: 6, fill: '#7d8794' }, g);
-    svg('rect', { x: 18, y: -40, width: 48, height: 16, rx: 5, fill: '#5e6873' }, g);
+    svg('rect', { x: 0, y: -26, width: 90, height: 22, rx: 6, fill: '#3b4250' }, g);
+    svg('rect', { x: 18, y: -40, width: 48, height: 16, rx: 5, fill: '#2a303a' }, g);
+    svg('rect', { x: 84, y: -20, width: 6, height: 4, rx: 2, fill: '#f0c27a' }, g);
     svg('circle', { cx: 20, cy: -3, r: 8, fill: '#111' }, g); svg('circle', { cx: 72, cy: -3, r: 8, fill: '#111' }, g);
-    [0, 1, 2].forEach((k) => svg('circle', { cx: -10 - k * 14, cy: -12 - k * 4, r: 6 + k * 3, fill: '#6b6457', opacity: 0.5 - k * 0.12 }, g));
+    [0, 1, 2].forEach((k) => svg('circle', { cx: -10 - k * 14, cy: -12 - k * 4, r: 6 + k * 3, fill: '#4a453e', opacity: 0.35 - k * 0.1 }, g));
   };
   const eCar = (g) => {
     svg('rect', { x: 0, y: -26, width: 92, height: 22, rx: 10, fill: '#e8f1f6' }, g);
     svg('rect', { x: 16, y: -42, width: 54, height: 18, rx: 8, fill: '#9fd4e6' }, g);
     svg('circle', { cx: 20, cy: -3, r: 8, fill: '#111' }, g); svg('circle', { cx: 72, cy: -3, r: 8, fill: '#111' }, g);
-    svg('rect', { x: 6, y: 2, width: 80, height: 3, rx: 2, fill: '#69f2ed', class: 'glow' }, g);
+    svg('rect', { x: 6, y: 2, width: 80, height: 3, rx: 2, fill: '#42d9e8', class: 'glow' }, g);
   };
   const pod = (g) => {
     svg('rect', { x: 0, y: -40, width: 70, height: 36, rx: 18, fill: '#f5fbff' }, g);
-    svg('rect', { x: 10, y: -34, width: 50, height: 16, rx: 8, fill: '#69f2ed', opacity: 0.6 }, g);
-    svg('rect', { x: 6, y: 0, width: 58, height: 3, rx: 2, fill: '#69f2ed', class: 'glow' }, g);
+    svg('rect', { x: 10, y: -34, width: 50, height: 16, rx: 8, fill: '#42d9e8', opacity: 0.6 }, g);
+    svg('rect', { x: 6, y: 0, width: 58, height: 3, rx: 2, fill: '#42d9e8', class: 'glow' }, g);
   };
   const drone = (g) => {
     svg('rect', { x: -14, y: -3, width: 28, height: 6, rx: 3, fill: '#cfe3ee' }, g);
     svg('line', { x1: -22, y1: -8, x2: -6, y2: -8, stroke: '#cfe3ee', 'stroke-width': 2 }, g);
     svg('line', { x1: 6, y1: -8, x2: 22, y2: -8, stroke: '#cfe3ee', 'stroke-width': 2 }, g);
-    svg('circle', { cx: 0, cy: 6, r: 2.5, fill: '#ff6b8b', class: 'blink' }, g);
+    svg('circle', { cx: 0, cy: 6, r: 2.5, fill: '#e8c982', class: 'blink' }, g);
   };
   const flyer = (g) => {
     svg('ellipse', { cx: 40, cy: 0, rx: 46, ry: 14, fill: '#e9f6ff' }, g);
-    svg('ellipse', { cx: 46, cy: -8, rx: 22, ry: 10, fill: '#69f2ed', opacity: 0.7 }, g);
-    svg('ellipse', { cx: 40, cy: 14, rx: 36, ry: 4, fill: '#69f2ed', class: 'glow', opacity: 0.6 }, g);
+    svg('ellipse', { cx: 46, cy: -8, rx: 22, ry: 10, fill: '#42d9e8', opacity: 0.7 }, g);
+    svg('ellipse', { cx: 40, cy: 14, rx: 36, ry: 4, fill: '#42d9e8', class: 'glow', opacity: 0.6 }, g);
   };
   const V = {
     gas: [vehicle('gas', GROUND + 50, 14, 0, gasCar), vehicle('gas rev', GROUND + 90, 17, -6, gasCar), vehicle('gas', GROUND + 50, 14, -8, gasCar)],
@@ -206,22 +240,30 @@ export function createCity(container) {
 
     stars.setAttribute('opacity', 0.15 + 0.85 * smooth(2034, 2044, y));
     const clean = smooth(2028, 2046, y);
-    sun.setAttribute('fill', colorAt([[2006, '#c9b98f'], [2026, '#e8d6a8'], [2046, '#fff1c9']], y));
-    sun.setAttribute('opacity', 0.35 + 0.65 * clean);
+    diskEdge.setAttribute('stop-color', colorAt([[2006, '#9d8f74'], [2026, '#cbd6e6'], [2046, '#f6dfa8']], y));
+    sun.setAttribute('opacity', 0.45 + 0.55 * clean);
+    const horizon = colorAt(HORIZON, y);
+    hazeTop.setAttribute('stop-color', horizon);
+    hazeBottom.setAttribute('stop-color', horizon);
     sunHalo.setAttribute('opacity', 0.15 + 0.85 * clean);
-    hills.setAttribute('fill', colorAt([[2006, '#4b4636'], [2026, '#1d2c3c'], [2046, '#2c6b4c']], y));
+    hills.setAttribute('fill', colorAt([[2006, '#141519'], [2026, '#0f1b2c'], [2046, '#1f5a4a']], y));
     turbines.forEach((t) => t.inner.setAttribute('transform', `scale(1 ${smooth(t.start, t.start + 3, y)})`));
-    smog.setAttribute('opacity', 0.5 * (1 - smooth(2012, 2032, y)));
+    smog.setAttribute('opacity', 0.3 * (1 - smooth(2012, 2032, y)));
     far.setAttribute('fill', colorAt(FAR, y));
+    far2.setAttribute('fill', colorAt(FAR2, y));
 
     const bodyColor = colorAt(BUILDING, y);
+    bodyEdge.setAttribute('stop-color', mixCss(bodyColor, horizon, 0.35));
+    bodyMid.setAttribute('stop-color', bodyColor);
+    bodyEnd.setAttribute('stop-color', bodyColor);
     const winColor = colorAt(WINDOW, y);
     buildings.forEach((b) => {
       const h = b.base + b.grow * smooth(2030, 2040, y);
       const top = GROUND - h;
       b.body.setAttribute('y', top);
       b.body.setAttribute('height', h);
-      b.body.setAttribute('fill', bodyColor);
+      b.rim.setAttribute('y', top);
+      b.rim.setAttribute('fill', horizon);
       b.winList.forEach(({ rect, row }) => {
         const wy = top + 18 + row * 24;
         rect.setAttribute('y', wy);
@@ -245,7 +287,7 @@ export function createCity(container) {
       b.vines.setAttribute('opacity', vg * 0.75);
     });
 
-    sidewalk.setAttribute('fill', colorAt([[2006, '#3a3a3a'], [2046, '#2a5a4a']], y));
+    sidewalk.setAttribute('fill', colorAt([[2006, '#1c1c20'], [2046, '#1f4a40']], y));
     sTrees.forEach((t, i) => t.setAttribute('transform', `scale(${smooth(2027 + i * 0.6, 2033 + i * 0.6, y)})`));
 
     setGroup(V.gas, 1 - smooth(2018, 2026, y));
