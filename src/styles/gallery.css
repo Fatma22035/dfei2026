@@ -1,0 +1,69 @@
+/* Galerie 3D, version texte et fenêtre de détail. Couleurs principales : voir :root dans intro.css */
+:root {
+  --panel: #0b1b30;
+  --text: var(--white);
+  --past: var(--gold);
+  --future: var(--cyan);
+  --danger: #ff6b8b;
+  --font-title: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
+}
+
+body.in-3d { overflow: hidden; height: 100vh; }
+#scene { position: fixed; inset: 0; }
+#scene canvas { display: block; cursor: grab; touch-action: none; }
+#scene canvas:active { cursor: grabbing; }
+
+.btn { background: var(--future); color: #001; border: 0; padding: .55rem 1rem; border-radius: 99px; font-weight: 700; cursor: pointer; font-size: .95rem; font-family: inherit; }
+.btn:hover { filter: brightness(1.15); }
+.btn.ghost { background: rgba(5, 9, 20, .7); color: var(--text); border: 2px solid var(--muted); }
+.tag { display: inline-block; font-size: .8rem; padding: .15rem .6rem; border-radius: 99px; background: #2a2c4a; margin: 0 .3rem .8rem 0; }
+
+/* ---------- Barre du haut ---------- */
+.hud-top { position: fixed; font-family: var(--font-body); top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+           padding: .8rem 1rem; background: linear-gradient(rgba(15, 16, 32, .9), transparent); z-index: 10; }
+.logo { font-weight: 800; font-size: 1.1rem; }
+.logo span { color: var(--future); }
+#roomName { font-weight: 700; }
+#year { font-size: 1.4rem; font-weight: 800; color: var(--past); }
+#year.future { color: var(--future); }
+.memory { display: flex; align-items: center; gap: .5rem; font-size: .9rem; flex-wrap: wrap; }
+.memory-bar { width: 120px; height: 10px; background: #2a2c4a; border-radius: 99px; overflow: hidden; }
+.memory-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--danger), var(--future)); transition: width .5s; }
+
+#hint { position: fixed; bottom: 7.5rem; left: 50%; transform: translateX(-50%); background: rgba(5, 9, 20, .9); border: 2px solid var(--future);
+        padding: .6rem 1.1rem; border-radius: 99px; z-index: 10; display: none; text-align: center; }
+.help { position: fixed; bottom: 1rem; left: 1rem; font-size: .85rem; color: var(--muted); background: rgba(5, 9, 20, .75); padding: .6rem .9rem; border-radius: 12px; z-index: 10; max-width: 320px; }
+.help kbd { background: #2a2c4a; padding: 0 .35rem; border-radius: 4px; color: var(--text); }
+
+/* ---------- Boutons tactiles ---------- */
+.pad { position: fixed; bottom: 1rem; right: 1rem; display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); gap: 6px; z-index: 10; }
+.pad button { background: rgba(26, 28, 51, .85); color: var(--text); border: 2px solid #3a3d63; border-radius: 12px; font-size: 1.3rem; cursor: pointer; touch-action: none; }
+.pad button:active { border-color: var(--future); }
+.pad .up { grid-column: 2; grid-row: 1; }
+.pad .left { grid-column: 1; grid-row: 2; }
+.pad .down { grid-column: 2; grid-row: 2; }
+.pad .right { grid-column: 3; grid-row: 2; }
+
+/* ---------- Version texte ---------- */
+#textmode { position: fixed; inset: 0; z-index: 40; font-family: var(--font-body); color: var(--text); overflow: auto; background: var(--bg); padding: 2rem 1.25rem; display: none; }
+#textmode .wrap { max-width: 800px; margin: 0 auto; }
+#textmode h2 { font-family: var(--font-title); font-size: 2rem; margin: 1.5rem 0 1rem; }
+#textmode h3 { margin: .2rem 0 .4rem; }
+#textmode .room-title { color: var(--cyan); font: 12px 'DM Mono', monospace; letter-spacing: .15em; margin: 2rem 0 .8rem; }
+#textmode article { background: var(--panel); border-left: 6px solid var(--past); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+#textmode article.future { border-left-color: var(--future); }
+#textmode .y { font-weight: 800; font-size: 1.3rem; color: var(--past); }
+#textmode .future .y { color: var(--future); }
+#textmode p { color: var(--muted); }
+
+/* ---------- Fenêtre de détail ---------- */
+dialog { font-family: var(--font-body); margin: auto; max-width: 540px; width: 92%; background: var(--panel); color: var(--text); border: 2px solid var(--future); border-radius: 16px; padding: 2rem; }
+dialog::backdrop { background: rgba(0, 0, 0, .7); }
+dialog .y { font-size: 1.5rem; font-weight: 800; color: var(--future); }
+dialog h3 { font-family: var(--font-title); font-size: 1.8rem; margin: .3rem 0 .6rem; }
+dialog p { color: var(--muted); margin-bottom: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

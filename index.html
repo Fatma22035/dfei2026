@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MUSEUM 2046 — The Humanity Archive</title>
+  <meta name="description" content="Musée des Réussites de l'Humanité, 2006 → 2046 : archives du temps et galerie 3D. Nuit de l'Info 2026.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#visitorWord">Aller au terminal</a>
+
+<!-- ===================== DÉCOR (écrans 2D) ===================== -->
+<canvas id="stars" aria-hidden="true"></canvas><div class="aurora" aria-hidden="true"></div><div class="noise" aria-hidden="true"></div>
+
+<!-- ===================== 1. ACCUEIL : terminal Obscur-IA ===================== -->
+<header class="topbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">✳</div><span>MUSEUM <span style="color:var(--cyan)">2046</span></span></div>
+  <div class="top-right"><span class="live"><i class="dot"></i> ARCHIVE ONLINE</span><span>EDITION Nº 20</span></div>
+</header>
+
+<main id="opening" class="screen">
+  <div class="hero">
+    <section class="copy">
+      <div class="kicker" lang="en">A HUMANITY TIME ARCHIVE</div>
+      <h1 lang="en">THE FUTURE<br><span>IS A MEMORY.</span></h1>
+      <p class="intro">Certaines histoires méritent de traverser le temps. <strong>Bienvenue dans les archives de l'humanité.</strong> Une anomalie temporelle vous attend. Votre mémoire est la seule clé.</p>
+      <div class="meta"><span><i></i> TIMELINE : 2006 — 2046</span><span><i></i> MÉMOIRE : INSTABLE</span></div>
+      <div class="terminal">
+        <div class="term-head"><span>OBSCUR-IA // BUILD 0.0.0</span><span class="term-lights" aria-hidden="true"><b></b><b style="background:#e9bd70"></b><b style="background:#a88bff"></b></span></div>
+        <div class="prompt"><span class="dim">SYSTÈME :</span> Bienvenue, voyageur du futur.<br><span class="dim">SYSTÈME :</span> Tapez absolument n'importe quoi pour commencer.<br><span class="accent">ATTENTION :</span> vos souvenirs pourraient ne pas survivre au voyage.</div>
+        <form class="entry" id="startForm"><input id="visitorWord" maxlength="34" autocomplete="off" placeholder="Votre mot, votre souvenir..." aria-label="Tapez un mot pour commencer le voyage"><button type="submit">ENTRER ↗</button></form>
+        <div class="term-foot"><span>SAISIE REQUISE</span><span>AUCUNE MAUVAISE RÉPONSE</span></div>
+      </div>
+    </section>
+    <section class="art" aria-hidden="true">
+      <div class="art-glow"></div>
+      <div class="cityline"><div class="building b1"></div><div class="building b2"></div><div class="building b3"></div><div class="building b4"></div><div class="building b5"></div><div class="building b6"></div><div class="building b7"></div></div>
+      <div class="portal-wrap"><div class="orbit"></div><div class="orbit two"></div><div class="portal"><div class="portal-core"></div></div><div class="platform"></div></div>
+      <div class="floating-label label-a">PORTAL // 2046</div><div class="floating-label label-b">MEMORY CORE</div>
+      <div class="memo"><div class="memo-head"></div><div class="memo-face"></div><div class="memo-body"></div><div class="memo-leg"></div><div class="memo-leg r"></div></div>
+    </section>
+  </div>
+  <div class="scroll-hint">UN VOYAGE À TRAVERS L'HUMANITÉ</div><div class="footerline">NOUS SOMMES FAITS DE NOS HISTOIRES — 2046</div>
+</main>
+
+<!-- ===================== 2. TRANSITION vers 2046 ===================== -->
+<section class="transition" id="transition" aria-live="polite">
+  <div class="city-scene">
+    <p>ANOMALIE TEMPORELLE DÉTECTÉE</p>
+    <strong id="transitionWord">FRAGMENT DE MÉMOIRE TROUVÉ</strong>
+    <div class="city-visual" aria-hidden="true"><div class="building"></div><div class="building"></div><div class="building"></div><div class="building"></div><div class="building"></div><div class="building"></div><div class="building"></div><div class="building"></div><div class="city-car"></div></div>
+    <h2>BIENVENUE EN <span style="color:var(--cyan)">2046</span></h2>
+    <p>Votre souvenir a ouvert une brèche dans le temps.</p>
+    <button class="enter-museum" id="continueBtn">EXPLORER LE MUSÉE →</button>
+  </div>
+</section>
+
+<!-- ===================== 3. L'ASCENSEUR DU TEMPS ===================== -->
+<section id="voyage" class="hidden" aria-label="Voyage dans le temps de 2006 à 2046">
+  <div class="voy-stage" id="voyStage">
+    <div class="voy-city" id="voyCity"></div>
+    <div class="voy-shade" aria-hidden="true"></div>
+
+    <header class="voy-top">
+      <div class="voy-brand">✳ MUSEUM <span>2046</span> · <span id="voyWord" class="voy-word">VOYAGEUR</span></div>
+      <div class="voy-actions">
+        <button class="voy-btn" id="voyPlay" aria-pressed="false">▶ Voyage automatique</button>
+        <button class="voy-btn ghost" data-explore>Explorer par domaine</button>
+        <button class="voy-btn ghost" data-open-text>Version texte</button>
+      </div>
+    </header>
+
+    <div class="voy-year-wrap">
+      <div class="voy-era" id="voyEra">PASSÉ RÉEL · ARCHIVES VÉRIFIÉES</div>
+      <div class="voy-year" id="voyYear" aria-live="off">2006</div>
+    </div>
+
+    <div class="voy-portal-flash" aria-hidden="true">PORTAIL 2026<small>entrée dans les souvenirs du futur</small></div>
+
+    <div class="voy-cards" id="voyCards" aria-live="polite"></div>
+
+    <div class="voy-memo">
+      <div class="memo" aria-hidden="true"><div class="memo-head"></div><div class="memo-face"></div><div class="memo-body"></div><div class="memo-leg"></div><div class="memo-leg r"></div></div>
+      <p class="memo-bubble" id="memoBubble" aria-live="polite"></p>
+    </div>
+
+    <div class="voy-hint" id="voyHint">Faites défiler pour voyager dans le temps <span aria-hidden="true">↓</span></div>
+
+    <div class="voy-timebar" id="voyTimebar">
+      <div class="tb-line"></div>
+      <div class="tb-portal" aria-hidden="true"></div>
+      <div class="tb-cursor" id="voyCursor"></div>
+    </div>
+
+    <div class="voy-end" id="voyEnd">
+      <div class="kicker">ARRIVÉE · 2046</div>
+      <h2>Ce futur n'est qu'un souvenir.<br><span>À vous de le construire.</span></h2>
+      <p>Vous avez traversé 40 ans de réussites humaines : <b>45 souvenirs</b>, <b>8 domaines</b>, et autant de défis encore ouverts aujourd'hui.</p>
+      <div class="voy-end-actions">
+        <button class="voy-btn" id="voyPostcard">Télécharger ma carte postale de 2046</button>
+        <button class="voy-btn ghost" data-explore>Explorer les 8 salles</button>
+        <button class="voy-btn ghost" id="voyRestart">↺ Revoyager</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. CARTE DES SALLES ===================== -->
+<section id="museum" class="hidden" aria-labelledby="museum-title">
+  <div class="museum-head">
+    <strong>✳ MUSEUM 2046</strong>
+    <button class="text-link back-voyage" id="backToVoyage">← Retour au voyage dans le temps</button>
+    <span>INTÉGRITÉ MÉMOIRE <b style="color:var(--cyan)" data-memory-value>87 %</b></span>
+  </div>
+  <div class="museum-title">
+    <div class="kicker">RESTAURER L'ESSENTIEL</div>
+    <h2 id="museum-title">Le cœur de la <span style="color:var(--cyan)">mémoire.</span></h2>
+    <p>Chaque découverte rallume une partie de notre histoire. Choisissez votre prochaine destination.</p>
+  </div>
+  <div class="core-map" id="coreMap">
+    <!-- Les 4 salles sont générées depuis src/data/items.js -->
+    <button class="core-center" id="allGalleryBtn">
+      <span><span style="font-size:32px;color:#8ef9ed" aria-hidden="true">✧</span><b>TOUTE LA<br>GALERIE 3D</b><small>2006 → 2046</small></span>
+    </button>
+  </div>
+  <div class="room-detail" id="roomDetail" tabindex="-1">
+    <div class="rd-head">
+      <span class="rd-symbol" id="roomSymbol" aria-hidden="true"></span>
+      <div>
+        <div class="kicker" id="roomNum">DOSSIER D'EXPOSITION</div>
+        <h3 id="roomTitle">Exposition</h3>
+      </div>
+    </div>
+    <p id="roomText"></p>
+
+    <ol class="arc" id="roomArc" aria-label="Évolution 2006, 2026, 2046"></ol>
+
+    <div class="rd-grid">
+      <section>
+        <h4 class="rd-h">2006 → 2026 : CE QUI A CHANGÉ</h4>
+        <table class="compare">
+          <thead><tr><th scope="col">Domaine</th><th scope="col">2006</th><th scope="col">2026</th></tr></thead>
+          <tbody id="roomCompare"></tbody>
+        </table>
+      </section>
+      <section>
+        <h4 class="rd-h">ŒUVRES EXPOSÉES</h4>
+        <ul class="room-items" id="roomItems"></ul>
+        <h4 class="rd-h">DÉFIS ENCORE OUVERTS</h4>
+        <ul class="challenges" id="roomChallenges"></ul>
+      </section>
+    </div>
+
+    <div class="room-actions">
+      <button class="visit-3d" id="visitBtn">VISITER EN 3D →</button>
+      <button id="restoreBtn">RESTAURER CE SOUVENIR</button>
+    </div>
+  </div>
+  <div class="passport">
+    <span>VOTRE PASSEPORT DU TEMPS</span>
+    <div class="stamps" id="stamps" aria-label="Salles restaurées"></div>
+    <button class="text-link" data-open-text>Version texte accessible</button>
+  </div>
+</section>
+
+<!-- ===================== 4. GALERIE 3D ===================== -->
+<div id="gallery3d" class="hidden">
+  <div id="scene" aria-hidden="true"></div>
+
+  <div class="hud-top">
+    <button class="btn ghost" id="backToMap">← Carte des salles</button>
+    <div aria-live="polite"><span id="roomName">Toute la galerie</span> · <span id="year">2006</span></div>
+    <div class="memory">
+      <span>Mémoire : <span data-memory-value>87 %</span></span>
+      <div class="memory-bar" aria-hidden="true"><div class="memory-fill" id="memory-fill"></div></div>
+      <button class="btn" id="save-btn">Sauvegarder</button>
+      <button class="btn ghost" data-open-text>Version texte</button>
+    </div>
+  </div>
+
+  <div id="hint" role="status" aria-live="polite"></div>
+
+  <div class="help">
+    Avancer : <kbd>↑</kbd> <kbd>Z</kbd> <kbd>W</kbd> · Reculer : <kbd>↓</kbd> <kbd>S</kbd><br>
+    Tourner : <kbd>←</kbd> <kbd>→</kbd> <kbd>Q</kbd> <kbd>D</kbd> ou glisser la souris<br>
+    Voir une œuvre : <kbd>E</kbd> / <kbd>Entrée</kbd> ou cliquer dessus
+  </div>
+
+  <div class="pad" aria-label="Commandes de déplacement">
+    <button class="up" data-move="fwd" aria-label="Avancer">▲</button>
+    <button class="left" data-move="left" aria-label="Tourner à gauche">◀</button>
+    <button class="down" data-move="back" aria-label="Reculer">▼</button>
+    <button class="right" data-move="right" aria-label="Tourner à droite">▶</button>
+  </div>
+</div>
+
+<!-- ===================== VERSION TEXTE ===================== -->
+<section id="textmode" aria-labelledby="tm-title">
+  <div class="wrap">
+    <button class="btn" id="close-text">← Retour</button>
+    <h2 id="tm-title">Toutes les œuvres du musée</h2>
+    <div id="tm-list"></div>
+  </div>
+</section>
+
+<!-- Fenêtre de détail d'une œuvre -->
+<dialog id="detail" aria-labelledby="d-title">
+  <div class="y" id="d-year"></div>
+  <h3 id="d-title"></h3>
+  <span class="tag" id="d-room"></span><span class="tag" id="d-kind"></span>
+  <p id="d-text"></p>
+  <p class="d-solves" id="d-solves" hidden></p>
+  <button class="btn" id="d-close">Fermer</button>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

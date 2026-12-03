@@ -1,0 +1,19 @@
+{
+  "name": "musee-2046",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Musée des Réussites de l'Humanité 2006 → 2046 — Nuit de l'Info 2026",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
