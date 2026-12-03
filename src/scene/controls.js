@@ -2,15 +2,19 @@
 import * as THREE from 'three';
 import { PLAYER } from '../config.js';
 
-export function createControls({ camera, canvas, getPickables, isBlocked, onInteract, onPick }) {
+// onManualInput : appelé quand le visiteur reprend la main (touche de déplacement, flèches tactiles, glisser).
+export function createControls({ camera, canvas, getPickables, isBlocked, onInteract, onPick, onManualInput = () => {} }) {
   const keys = {};
+  const MOVE_KEYS = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'z', 'q', 's', 'd', 'w', 'a'];
   const pad = { fwd: false, back: false, left: false, right: false };
   let yaw = 0;
 
   window.addEventListener('keydown', (e) => {
     if (isBlocked()) return;
     if (e.target.closest && e.target.closest('button, a, input')) return;
-    keys[e.key.toLowerCase()] = true;
+    const key = e.key.toLowerCase();
+    if (MOVE_KEYS.includes(key)) onManualInput();
+    keys[key] = true;
     if (e.key.toLowerCase() === 'e' || e.key === 'Enter') onInteract();
     if (e.key.startsWith('Arrow')) e.preventDefault();
   });
@@ -19,7 +23,7 @@ export function createControls({ camera, canvas, getPickables, isBlocked, onInte
 
   document.querySelectorAll('.pad button').forEach((b) => {
     const m = b.dataset.move;
-    b.addEventListener('pointerdown', (e) => { pad[m] = true; e.preventDefault(); });
+    b.addEventListener('pointerdown', (e) => { onManualInput(); pad[m] = true; e.preventDefault(); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => { pad[m] = false; }));
   });
 
@@ -34,6 +38,8 @@ export function createControls({ camera, canvas, getPickables, isBlocked, onInte
     const dx = e.clientX - lastX;
     lastX = e.clientX;
     moved += Math.abs(dx);
+    if (moved >= 6 && moved - Math.abs(dx) < 6) onManualInput();   // vrai glisser, pas un clic
+    if (isBlocked()) return;
     yaw -= dx * 0.005;
   });
   canvas.addEventListener('pointerup', (e) => {
@@ -77,5 +83,13 @@ export function createControls({ camera, canvas, getPickables, isBlocked, onInte
     reset();
   }
 
-  return { update, reset, resetPose };
+  // Place la caméra (utilisé par les déplacements animés et la visite guidée)
+  function setPose(pos, newYaw) {
+    camera.position.copy(pos);
+    yaw = newYaw;
+    camera.rotation.set(0, yaw, 0);
+  }
+  const getYaw = () => yaw;
+
+  return { update, reset, resetPose, setPose, getYaw };
 }

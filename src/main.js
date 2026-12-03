@@ -16,6 +16,9 @@ import { createWorld } from './scene/world.js';
 import { createExhibits, updateExhibits } from './scene/exhibits.js';
 import { createControls } from './scene/controls.js';
 import { createPostFX } from './scene/postfx.js';
+import { createTravel, viewpointFor } from './scene/travel.js';
+import { createTour } from './scene/tour.js';
+import { createWorkList } from './ui/worklist.js';
 import { openDetail, isDialogOpen } from './ui/dialog.js';
 import { initTextMode, showText, isTextOpen } from './ui/textmode.js';
 import { initMemory, getMemory } from './ui/memory.js';
@@ -63,6 +66,7 @@ function buildGallery(roomId) {
   scene.clear();
   world = createWorld(scene, galleryItems, roomId ? ROOMS[roomId] : null);
   ({ exhibits, pickables } = createExhibits(scene, galleryItems));
+  if (workList) workList.render(exhibits);
   document.getElementById('roomName').textContent = roomId ? ROOMS[roomId].name : 'Toute la galerie';
 }
 
@@ -76,14 +80,54 @@ function nearest() {
 }
 
 let in3D = false;
+let travel = null, tour = null, workList = null;
+
 const controls = renderer && createControls({
   camera,
   canvas: renderer.domElement,
   getPickables: () => pickables,
-  isBlocked: () => !in3D || isDialogOpen() || isTextOpen(),
+  // Pendant un déplacement animé, le clavier ne pilote pas la caméra
+  isBlocked: () => !in3D || isDialogOpen() || isTextOpen() || (travel && travel.isMoving() && !tour.isActive()),
   onInteract: () => { const n = nearest(); if (n) { controls.reset(); openDetail(n.item); } },
-  onPick: (idx) => { controls.reset(); openDetail(galleryItems[idx]); },
+  onPick: (idx) => approach(exhibits[idx], { open: true }),
+  // Le visiteur reprend la main : la visite guidée s'arrête
+  onManualInput: () => { if (tour && tour.isActive()) tour.quit(); },
 });
+
+// S'approcher d'une œuvre (clic dans la scène ou liste des œuvres), puis ouvrir sa fiche si demandé
+async function approach(ex, { open = false } = {}) {
+  if (!ex || !travel) return;
+  if (tour.isActive()) tour.quit({ silent: true });
+  controls.reset();
+  const arrived = await travel.goTo(viewpointFor(ex), 1);
+  if (!arrived || !in3D) return;
+  if (open) openDetail(ex.item);
+  else showToast(`Devant « ${ex.item.title} » · touche E pour la fiche`);
+}
+
+if (renderer) {
+  travel = createTravel({ controls, camera });
+  tour = createTour({
+    getExhibits: () => exhibits,
+    travel,
+    openDetail,
+    isDialogOpen,
+    onEnd: () => {
+      showToast('Fin de la visite guidée. À vous de jouer !');
+      document.getElementById('tourStart').focus();
+    },
+  });
+  workList = createWorkList({
+    onChoose: (ex) => {
+      document.activeElement.blur();   // les touches (E, flèches) pilotent de nouveau la galerie
+      approach(ex);
+    },
+  });
+  document.getElementById('tourStart').addEventListener('click', () => {
+    workList.close();
+    tour.start();
+  });
+}
 
 // Les étiquettes 3D sont dessinées sur canvas : il faut que les polices soient prêtes avant.
 const fontsReady = (document.fonts
@@ -108,6 +152,9 @@ async function enterGallery(roomId) {
 
 document.getElementById('backToMap').addEventListener('click', () => {
   in3D = false;
+  if (tour) tour.quit({ silent: true });
+  if (travel) travel.cancel();
+  if (workList) workList.close();
   controls && controls.reset();
   showMap();
 });
@@ -129,12 +176,18 @@ const clock = new THREE.Clock();
 
 function loop() {
   requestAnimationFrame(loop);
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const rawDt = clock.getDelta();
+  const dt = Math.min(rawDt, 0.05);   // pas de saut brutal pour les déplacements au clavier
   if (!in3D || !renderer) return;
   const t = clock.elapsedTime;
   const memory = getMemory();
 
-  controls.update(dt, world.bounds);
+  // Déplacement animé (gelé si la visite est en pause), sinon commandes du visiteur
+  // (temps réel, même sur un ordinateur lent : le glissé dure bien ≈ 1 s)
+  const realDt = Math.min(rawDt, 0.5);
+  const gliding = tour.isPaused() ? travel.isMoving() : travel.update(realDt);
+  if (!gliding) controls.update(dt, world.bounds);
+  tour.update(realDt);
   updateExhibits(exhibits, t, memory, reduceMotion);
   world.stars.material.opacity = 0.2 + 0.6 * memory;
 
@@ -143,7 +196,7 @@ function loop() {
   setYear(camera.position.z > GALLERY.startZ + 2 ? 2006 : galleryItems[idx].year);
 
   const n = nearest();
-  setHint(n ? n.item.title : null);
+  setHint(n && !tour.isActive() ? n.item.title : null);
 
   fx.render();
 }

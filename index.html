@@ -182,12 +182,44 @@
     </div>
   </div>
 
+  <div class="gallery-tools" role="group" aria-label="Outils de visite">
+    <button class="btn ghost" id="tourStart" aria-label="Visite guidée : parcourir les œuvres par ordre chronologique"><span aria-hidden="true">✧</span> Visite guidée</button>
+    <button class="btn ghost" id="worksToggle" aria-expanded="false" aria-controls="worksPanel" aria-label="Liste des œuvres de la salle"><span aria-hidden="true">☰</span> Liste des œuvres</button>
+  </div>
+
+  <!-- Visite guidée : légende de Mémo + commandes -->
+  <section class="tour-bar" id="tourBar" aria-label="Visite guidée" hidden>
+    <div class="tour-caption" aria-live="polite">
+      <p class="tour-step" id="tourStep">Œuvre 1 sur 1</p>
+      <p class="tour-head"><span class="tour-year" id="tourYear"></span> <span class="tour-title" id="tourTitle"></span></p>
+      <p class="tour-kind" id="tourKind"></p>
+      <p class="tour-line"><span class="tour-memo">Mémo —</span> <span id="tourLine"></span></p>
+    </div>
+    <div class="tour-progress" aria-hidden="true"><i id="tourProgress"></i></div>
+    <div class="tour-controls">
+      <button class="btn" id="tourPause" aria-label="Mettre la visite en pause">❚❚ Pause</button>
+      <button class="btn ghost" id="tourNext" aria-label="Œuvre suivante">Suivante <span aria-hidden="true">→</span></button>
+      <button class="btn ghost" id="tourDetail" aria-label="Voir la fiche de cette œuvre">Voir la fiche</button>
+      <button class="btn ghost" id="tourQuit" aria-label="Quitter la visite guidée (touche Échap)"><span aria-hidden="true">✕</span> Quitter</button>
+    </div>
+  </section>
+
+  <!-- Liste des œuvres de la salle -->
+  <aside class="works-panel" id="worksPanel" aria-labelledby="worksTitle" hidden>
+    <div class="works-head">
+      <h2 id="worksTitle">Liste des œuvres</h2>
+      <button class="btn ghost works-close" id="worksClose" aria-label="Fermer la liste des œuvres"><span aria-hidden="true">✕</span></button>
+    </div>
+    <p class="works-hint">Choisissez une œuvre : la caméra vous y emmène.</p>
+    <ol class="works-list" id="worksList"></ol>
+  </aside>
+
   <div id="hint" role="status" aria-live="polite"></div>
 
   <div class="help">
     Avancer : <kbd>↑</kbd> <kbd>Z</kbd> <kbd>W</kbd> · Reculer : <kbd>↓</kbd> <kbd>S</kbd><br>
     Tourner : <kbd>←</kbd> <kbd>→</kbd> <kbd>Q</kbd> <kbd>D</kbd> ou glisser la souris<br>
-    Voir une œuvre : <kbd>E</kbd> / <kbd>Entrée</kbd> ou cliquer dessus
+    Voir une œuvre : <kbd>E</kbd> / <kbd>Entrée</kbd> ou cliquer dessus pour s'en approcher
   </div>
 
   <div class="pad" aria-label="Commandes de déplacement">
